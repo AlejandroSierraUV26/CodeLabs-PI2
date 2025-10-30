@@ -1,0 +1,64 @@
+1. ¿Qué es un ESP32 y qué características lo hacen adecuado para crear un servidor web pequeño?
+El ESP32 es un microcontrolador de bajo costo y alto rendimiento desarrollado por Espressif, que incluye WiFi y Bluetooth integrados. Es adecuado para crear servidores web pequeños porque combina conectividad inalámbrica, bajo consumo energético, buena capacidad de procesamiento (CPU dual-core de 32 bits), y soporte para librerías de red y HTTP.
+
+2. Explique el concepto de servidor web. ¿Cómo puede un dispositivo como el ESP32 funcionar como uno?
+Un servidor web es un programa o dispositivo que entrega contenido (como páginas HTML) a través del protocolo HTTP cuando un cliente, como un navegador, lo solicita. El ESP32 puede actuar como servidor web ejecutando un código que escucha peticiones HTTP y responde con datos o acciones, como controlar sensores o LEDs.
+
+3. Describa cómo se utiliza la biblioteca WiFi.h en proyectos con ESP32. ¿Qué funcionalidades principales proporciona?
+La biblioteca WiFi.h permite al ESP32 conectarse a redes WiFi, crear redes (modo AP), obtener información de red, y manejar conexiones TCP/IP. Sus funciones principales incluyen WiFi.begin(), WiFi.status(), WiFi.localIP() y WiFi.scanNetworks().
+
+4. ¿Qué papel juega el protocolo HTTP en la comunicación entre un navegador web y el servidor web en el ESP32?
+HTTP define cómo el cliente (navegador) solicita información al servidor y cómo este responde. En el ESP32, HTTP permite recibir peticiones como GET o POST y devolver respuestas con contenido (HTML, texto o JSON).
+
+5. Explique el proceso de "escuchar" en un puerto específico (como el 80) en el contexto de un servidor web. ¿Por qué es importante este proceso?
+Escuchar en un puerto significa esperar conexiones entrantes en un número de puerto específico. El puerto 80 es el estándar para HTTP. Esto es importante porque el servidor debe estar disponible en un puerto definido para que los clientes sepan dónde enviar sus solicitudes.
+
+6. ¿Cómo se manejan las peticiones entrantes en un servidor web basado en ESP32? Proporcione un ejemplo de cómo se podría controlar una petición para encender un LED.
+El ESP32 lee los datos entrantes del cliente mediante un objeto WiFiClient. Luego analiza la URL solicitada para decidir qué acción ejecutar. Ejemplo:
+if (request.indexOf("/LED=ON") != -1) digitalWrite(ledPin, HIGH);
+
+7. ¿Qué es una dirección IP local y cómo se asigna al ESP32 cuando se conecta a una red WiFi? ¿Por qué es importante para acceder al servidor web?
+La IP local identifica al ESP32 dentro de la red WiFi. El router la asigna automáticamente mediante DHCP. Es importante porque los clientes deben conocer esa IP para acceder al servidor web desde la misma red.
+
+8. Explique la diferencia entre una conexión WiFi abierta y una segura. ¿Cómo afecta esto a un proyecto que involucra un ESP32 actuando como servidor web?
+Una red abierta no requiere contraseña y es menos segura; cualquiera puede conectarse. Una red segura (WPA2) requiere autenticación. En un proyecto con ESP32, usar una red segura evita accesos no autorizados y ataques.
+
+9. ¿Cuáles son los desafíos de seguridad que deben considerarse cuando se expone un ESP32 a una red como servidor web y cómo se pueden mitigar?
+Los principales riesgos son accesos no autorizados y ataques por HTTP. Para mitigarlos, se recomienda: usar contraseñas seguras, evitar exponer el dispositivo a Internet pública, implementar HTTPS con certificados o tokens de autenticación, y filtrar solicitudes sospechosas.
+
+10. ¿Cómo se utiliza la función WiFiClient para manejar clientes web en el ESP32? Describa el ciclo de vida de una conexión desde que el cliente se conecta hasta que se cierra la conexión.
+WiFiClient representa al cliente conectado. El ciclo es: el servidor acepta un cliente -> se leen los datos -> se procesa la petición -> se envía una respuesta -> se cierra la conexión con client.stop().
+
+11. ¿Cómo se inicializa el servidor web en el ESP32 y en qué puerto escucha por defecto según el código proporcionado?
+Se inicializa con WiFiServer server(80); indicando que escuche en el puerto 80. Luego, en setup(), se llama server.begin() para empezar a aceptar conexiones.
+
+12. Analiza cómo se crea una instancia del WiFiServer y se le asigna un puerto para escuchar las conexiones entrantes.
+Se crea con la instrucción WiFiServer server(puerto);. El número de puerto (por ejemplo, 80) indica dónde el ESP32 escuchará peticiones HTTP entrantes.
+
+13. Explique el propósito de la función scanNetworks() en el código y qué información específica se imprime sobre las redes WiFi disponibles.
+La función WiFi.scanNetworks() busca redes WiFi cercanas y devuelve la cantidad de redes encontradas. Se pueden imprimir SSID, intensidad de señal (RSSI), y si están protegidas o no.
+
+14. Considera qué datos se recopilan durante el escaneo de redes y cómo esto podría ser útil para el diagnóstico o la configuración de la conexión WiFi.
+Se recopilan SSID, nivel de señal y tipo de seguridad. Esto es útil para elegir la red más fuerte, depurar problemas de conexión o configurar el ESP32 para conectarse automáticamente a la red más estable.
+
+15. Describa cómo se establece la conexión WiFi en el código. ¿Qué sucede si la conexión no se puede establecer de inmediato?
+La conexión se inicia con WiFi.begin(ssid, password). Si no se logra de inmediato, el código puede usar un bucle while(WiFi.status() != WL_CONNECTED) para seguir intentando hasta conectar o reiniciar el intento después de un tiempo.
+
+16. Examina el bucle que espera a que el ESP32 se conecte a la red WiFi y cómo se manejan los intentos repetidos de conexión.
+El bucle imprime puntos (.) mientras verifica el estado de conexión. Si el proceso falla tras varios intentos, se puede reiniciar el módulo o mostrar un mensaje de error al usuario.
+
+17. Analice cómo se manejan las peticiones HTTP entrantes en el bucle principal (loop) y cómo se determina la acción a realizar (por ejemplo, encender o apagar un LED).
+En el loop(), se comprueba si hay un cliente disponible. Luego se lee su petición y se analiza la línea HTTP para identificar la acción. Por ejemplo, “GET /LED=OFF” apaga el LED.
+
+18. Observa cómo se lee y procesa la petición del cliente para ejecutar acciones específicas basadas en la URL solicitada.
+El ESP32 usa client.readStringUntil('\r') para leer la línea de la solicitud y luego busca palabras clave (como “LED=ON”) para ejecutar acciones con digitalWrite().
+
+19. ¿Cómo se envía la respuesta HTTP al cliente desde el ESP32, y qué contenido se incluye en esa respuesta según el ejemplo del código?
+Se envía escribiendo en el objeto client, por ejemplo:
+client.println("HTTP/1.1 200 OK");
+client.println("Content-Type: text/html");
+client.println();
+client.println("<h1>LED encendido</h1>");
+
+20. Considera la estructura de la respuesta HTTP generada por el ESP32, incluyendo los encabezados y el cuerpo de la respuesta, y cómo se comunica el estado del LED o se proporcionan instrucciones al usuario.
+La respuesta incluye encabezados (versión HTTP, código de estado y tipo de contenido) y un cuerpo HTML con texto o botones para controlar el LED. Así, el usuario recibe una página que refleja el estado actual o permite interactuar con el ESP32.
